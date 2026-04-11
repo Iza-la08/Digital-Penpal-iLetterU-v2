@@ -34,15 +34,5 @@ iLetterU is a premium, web-based digital postal application designed to bring th
 - **State Management**: LocalStorage for persistent user data and letter threads.
 - **Assets**: Custom sound effects and a rich library of paper/background textures.
 
-## 🚀 Getting Started
 
-1. **Clone the Repo**:
-   ```bash
-   git clone https://github.com/Iza-la08/Digital-Penpal-iLetterU-v2.git
-   ```
-2. **Open the App**: Simply open `index.html` in any modern web browser or run it via a local live server.
-3. **PWA Installation**: On mobile, use "Add to Home Screen" for a full-screen, native-app experience.
-
----
-
-*Designed with ❤️ by the iLetterU Team.*
+*Designed with ❤️ by the Laiza G.*
