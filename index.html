@@ -6,7 +6,8 @@
     <meta name="viewport"
         content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>iLetterU</title>
-    <meta name="description" content="A realistic digital postal letter experience. Write, share, and schedule beautiful letters.">
+    <meta name="description"
+        content="A realistic digital postal letter experience. Write, share, and schedule beautiful letters.">
     <link rel="stylesheet" href="index.css">
     <link rel="manifest" href="manifest.json">
     <link
@@ -42,6 +43,110 @@
         </div>
     </div>
 
+    <!-- Envelope Customization Modal -->
+    <div id="envelope-modal" class="modal-overlay envelope-modal-overlay" style="display: none; z-index: 200;">
+        <div class="envelope-modal-content">
+            <div class="modal-header">
+                <h3>✉️ Customize Your Envelope</h3>
+                <button type="button" class="close-modal-btn" id="close-envelope-btn">✕</button>
+            </div>
+            <div class="envelope-modal-body">
+
+                <!-- LINE 1: Live Envelope Preview -->
+                <div class="envelope-preview-card" id="envelope-preview-card">
+                    <div class="env-sender-display" id="env-sender-display">
+                        <span class="env-name">Your Name</span>
+                        <span class="env-location">City, State, Country</span>
+                    </div>
+                    <div class="env-stamp-display" id="env-stamp-display">
+                        <span class="env-stamp-placeholder">+</span>
+                    </div>
+                    <div class="env-receiver-display" id="env-receiver-display">
+                        <span class="env-name">Receiver Name</span>
+                        <span class="env-location">City, State, Country</span>
+                    </div>
+                </div>
+
+                <div class="env-divider"></div>
+
+                <!-- LINE 2: Letter Color's Option -->
+                <div class="env-section">
+                    <h4 class="env-section-title">Letter Color's Option</h4>
+                    <div class="env-color-row">
+                        <input type="color" id="envelope-color-picker" class="env-color-picker" value="#b8860b">
+                        <div class="env-color-history" id="env-color-history"></div>
+                    </div>
+                </div>
+
+                <div class="env-divider"></div>
+
+                <!-- LINE 3: Sender Address -->
+                <div class="env-section">
+                    <div class="env-section-header">
+                        <h4 class="env-section-title">Sender Address</h4>
+                        <button type="button" id="env-autofill-btn" class="env-autofill-btn">📋 Autofill from
+                            Profile</button>
+                    </div>
+                    <input type="text" id="env-sender-name" class="env-input env-address-input" placeholder="Full Name"
+                        maxlength="40" required>
+                    <input type="text" id="env-sender-location" class="env-input env-address-input"
+                        placeholder="City, State, Country" maxlength="60">
+                </div>
+
+                <div class="env-divider"></div>
+
+                <!-- LINE 4: Receiver Address -->
+                <div class="env-section">
+                    <h4 class="env-section-title">Receiver Address</h4>
+                    <input type="text" id="env-receiver-name" class="env-input env-address-input"
+                        placeholder="Full Name" maxlength="40" required>
+                    <input type="text" id="env-receiver-location" class="env-input env-address-input"
+                        placeholder="City, State, Country" maxlength="60" required>
+                </div>
+
+                <div class="env-divider"></div>
+
+                <!-- Postage Stamp -->
+                <div class="env-section">
+                    <h4 class="env-section-title">Postage Stamp</h4>
+                    <div class="env-stamp-selector" id="env-stamp-selector">
+                        <div class="env-stamp-box" id="env-stamp-box">
+                            <span>+</span>
+                        </div>
+                        <span class="env-stamp-hint">Tap to choose a stamp</span>
+                    </div>
+                </div>
+
+                <div class="env-divider"></div>
+
+                <!-- Letter Note -->
+                <div class="env-section">
+                    <h4 class="env-section-title">Note About This Letter</h4>
+                    <input type="text" id="env-letter-note" class="env-input env-address-input"
+                        placeholder="e.g. Birthday letter for Mom" maxlength="80">
+                </div>
+
+                <!-- Open Envelope Button -->
+                <button type="button" id="env-open-btn" class="env-open-btn">📨 Seal & Open Envelope</button>
+                <p id="env-validation-error" class="env-validation-error" style="display: none;">Please fill in all
+                    required fields (Name, Receiver, Color, Stamp).</p>
+            </div>
+
+            <!-- Stamp Gallery Popup (inside envelope modal) -->
+            <div id="stamp-modal" class="stamp-popup" style="display: none;">
+                <div class="stamp-popup-content">
+                    <div class="modal-header">
+                        <h3>📮 Choose a Stamp</h3>
+                        <button type="button" class="close-modal-btn" id="close-stamp-btn">✕</button>
+                    </div>
+                    <div class="stamp-grid" id="stamp-grid">
+                        <!-- Stamps dynamically injected -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Share Configuration Modal -->
     <div id="share-modal" class="modal-overlay" style="display: none; z-index: 1100;">
         <div class="modal-content share-modal-content">
@@ -54,9 +159,18 @@
                 <div class="share-field">
                     <label>🔐 Secret Code</label>
                     <div class="share-code-row">
-                        <input type="text" id="share-code-input" class="share-input" placeholder="Enter a secret code..." maxlength="30">
+                        <input type="text" id="share-code-input" class="share-input"
+                            placeholder="Enter a secret code..." maxlength="30">
                         <button type="button" id="share-code-gen" class="share-gen-btn">🎲 Auto</button>
                     </div>
+                </div>
+
+                <!-- Secret Code Hint -->
+                <div class="share-field">
+                    <label>💡 Hint for Receiver</label>
+                    <input type="text" id="share-hint-input" class="share-input" placeholder="e.g. Our favorite song..."
+                        maxlength="80">
+                    <span class="share-hint-desc">Shown to the receiver before they enter the code</span>
                 </div>
 
                 <!-- Schedule Toggle -->
@@ -142,32 +256,49 @@
     <div id="writer-modal" class="modal-overlay" style="display: none; z-index: 1000;">
         <div class="writer-container">
             <div class="writer-toolbar">
-                <select id="writer-font-opt" class="writer-select">
-                    <option value="'Caveat', cursive" selected>Auth. Cursive (Caveat)</option>
-                    <option value="'Inter', sans-serif">Standard Font</option>
-                    <option value="'Dancing Script', cursive">Classic Script (Dancing)</option>
-                    <option value="'Indie Flower', cursive">Marker Style (Indie)</option>
-                </select>
-                <select id="writer-size-opt" class="writer-select">
-                    <option value="1rem">Small Size</option>
-                    <option value="1.3rem" selected>Medium Size</option>
-                    <option value="1.6rem">Large Size</option>
-                    <option value="2rem">Huge Size</option>
-                </select>
-                <div style="flex: 1;"></div>
-                <button type="button" class="writer-action-btn" id="share-open-btn" title="Share Letter">📤</button>
-                <button type="button" class="close-modal-btn" id="close-writer-btn">✕ Exit</button>
+                <div class="toolbar-row top">
+                    <div class="toolbar-group">
+                        <select id="writer-font-opt" class="writer-select">
+                            <option value="'Caveat', cursive" selected>Auth. Cursive (Caveat)</option>
+                            <option value="'Inter', sans-serif">Standard Font</option>
+                            <option value="'Dancing Script', cursive">Classic Script (Dancing)</option>
+                            <option value="'Indie Flower', cursive">Marker Style (Indie)</option>
+                        </select>
+                        <select id="writer-size-opt" class="writer-select">
+                            <option value="1rem">Small Size</option>
+                            <option value="1.3rem" selected>Medium Size</option>
+                            <option value="1.6rem">Large Size</option>
+                            <option value="2rem">Huge Size</option>
+                        </select>
+                    </div>
+                    <div class="toolbar-group">
+                        <button type="button" class="writer-action-btn" id="share-open-btn"
+                            title="Share Letter">📤</button>
+                        <button type="button" class="close-modal-btn" id="close-writer-btn">✕ Exit</button>
+                    </div>
+                </div>
+                <div class="toolbar-row bottom">
+                    <div class="toolbar-group">
+                        <button type="button" class="writer-action-btn writer-undo-btn" id="writer-undo-btn"
+                            title="Undo">↩️</button>
+                        <button type="button" class="writer-action-btn writer-redo-btn" id="writer-redo-btn"
+                            title="Redo">↪️</button>
+                    </div>
+                    <div class="toolbar-group center">
+                        <button type="button" class="writer-action-btn" id="writer-align-left"
+                            title="Align Left">Left</button>
+                        <button type="button" class="writer-action-btn" id="writer-align-center"
+                            title="Align Center">Center</button>
+                        <button type="button" class="writer-action-btn" id="writer-align-right"
+                            title="Align Right">Right</button>
+                    </div>
+                </div>
             </div>
             <div class="writer-scroll-area" id="writer-scroll-area">
-                <div class="paper-top-cover" id="writer-top-cover">
-                    <img src="" id="writer-top-img" alt="">
-                </div>
+                <div id="writer-bg-envelope-container" class="writer-bg-envelope-container"></div>
                 <div class="paper-middle" id="writer-paper-middle">
-                    <div id="writer-content" class="writer-content-editable" contenteditable="true"
-                        spellcheck="false" data-placeholder="Dear Penpal, start writing your thoughts here... Automatically saved."></div>
-                </div>
-                <div class="paper-bottom-cover" id="writer-bottom-cover">
-                    <img src="" id="writer-bottom-img" alt="">
+                    <div id="writer-content" class="writer-content-editable" contenteditable="true" spellcheck="false"
+                        data-placeholder="Dear Penpal, start writing your thoughts here... Automatically saved."></div>
                 </div>
             </div>
         </div>
@@ -206,11 +337,18 @@
 
     <div id="app" class="app-container" style="display: none;">
         <header class="app-header">
-            <div id="header-avatar" class="header-avatar-container" style="display: none;" title="View Profile">
-                <img src="" id="header-active-pic" class="header-avatar-pic" style="display: none;">
-                <div id="header-default-pic" class="header-avatar-default">👤</div>
+            <div class="header-right-stack">
+                <div id="header-avatar" class="header-avatar-container" style="display: none;" title="View Profile">
+                    <img src="" id="header-active-pic" class="header-avatar-pic" style="display: none;">
+                    <div id="header-default-pic" class="header-avatar-default">👤</div>
+                </div>
+                <nav class="app-nav">
+                    <button class="nav-btn active">Home</button>
+                    <button class="nav-btn">Inbox</button>
+                </nav>
             </div>
-            <img src="iLetterU.PNG" alt="iLetterU Logo" class="app-title-image" id="logo-home-btn" style="cursor:pointer;" title="Go to Home">
+            <img src="iLetterU.PNG" alt="iLetterU Logo" class="app-title-image" id="logo-home-btn"
+                style="cursor:pointer;" title="Go to Home">
             <div id="user-badge" class="user-badge" style="display: none;">
                 👋
                 <div class="nickname-container" style="position: relative; display: inline-flex; align-items: center;">
@@ -264,6 +402,16 @@
                         </div>
                     </div>
                     <div class="profile-field">
+                        <label>Full Name</label>
+                        <input type="text" id="profile-fullname-input" class="profile-text-input"
+                            placeholder="Your full name" maxlength="40" autocomplete="off">
+                    </div>
+                    <div class="profile-field">
+                        <label>City, State, Country</label>
+                        <input type="text" id="profile-location-input" class="profile-text-input"
+                            placeholder="City, State, Country" maxlength="60" autocomplete="off">
+                    </div>
+                    <div class="profile-field">
                         <label>Email</label>
                         <div class="password-display-wrapper">
                             <p id="profile-email">---</p>
@@ -282,10 +430,6 @@
             </div>
         </main>
 
-        <nav class="app-nav">
-            <button class="nav-btn active">Home</button>
-            <button class="nav-btn">Inbox</button>
-        </nav>
     </div>
     <script src="share.js"></script>
     <script src="index.js"></script>

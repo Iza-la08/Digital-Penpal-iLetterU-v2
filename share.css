@@ -12,7 +12,7 @@
 body {
     font-family: 'Outfit', 'Inter', sans-serif;
     background-color: #0a0e1a;
-    background-image: url('BRop2.JPEG');
+    background-image: url('Website Main Background/MainBG2.jpg');
     background-size: cover;
     background-position: center;
     background-attachment: fixed;
@@ -241,7 +241,19 @@ body {
 .code-hint {
     font-size: 0.85rem;
     color: rgba(255,255,255,0.5);
-    margin-bottom: 24px;
+    margin-bottom: 12px;
+}
+
+.code-hint-display {
+    font-size: 0.9rem;
+    color: #c084fc;
+    background: rgba(192, 132, 252, 0.1);
+    border: 1px solid rgba(192, 132, 252, 0.25);
+    border-radius: 10px;
+    padding: 10px 16px;
+    margin-bottom: 20px;
+    font-style: italic;
+    animation: fadeIn 0.5s ease;
 }
 
 .code-input {
@@ -369,12 +381,7 @@ body {
 
 /* Shared paper styles (also used in main app) */
 .paper-top-cover {
-    width: 100%;
-    height: 140px;
-    overflow: hidden;
-    border-radius: 12px 12px 0 0;
-    position: relative;
-    box-shadow: 0 -4px 20px rgba(0,0,0,0.3);
+    display: none;
 }
 
 .paper-top-cover img {
@@ -389,7 +396,7 @@ body {
 .paper-middle {
     width: 100%;
     min-height: 400px;
-    background-image: url('Paper Background/PaperOp4.PNG');
+    background-image: url('Paper Background/NewOp1.jpg');
     background-size: 100% auto;
     background-repeat: repeat-y;
     background-position: top center;
@@ -398,14 +405,7 @@ body {
 }
 
 .paper-bottom-cover {
-    width: 100%;
-    height: 140px;
-    overflow: hidden;
-    border-radius: 0 0 12px 12px;
-    position: relative;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
-    display: flex;
-    align-items: flex-end;
+    display: none;
 }
 
 .paper-bottom-cover img {

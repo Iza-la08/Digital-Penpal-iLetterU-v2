@@ -24,7 +24,7 @@ html {
 body {
     font-family: 'Outfit', 'Inter', sans-serif;
     background-color: var(--bg-color);
-    background-image: url("BRop2.JPEG");
+    background-image: url("Website Main Background/MainBG2.jpg");
     background-size: cover;
     background-position: center;
     background-attachment: fixed;
@@ -105,36 +105,61 @@ body {
 /* ==========================================
    NAVIGATION
    ========================================== */
-.app-nav {
+.header-right-stack {
     position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: 64px;
-    background-color: transparent;
+    top: 16px;
+    right: 16px;
     display: flex;
-    justify-content: space-around;
-    align-items: center;
-    border-top: 1px solid rgba(255, 255, 255, 0.05);
-    z-index: 10;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    z-index: 100;
+}
+
+.app-nav {
+    display: flex;
+    flex-direction: row;
+    gap: 6px;
+    background: transparent;
 }
 
 .nav-btn {
-    background: none;
-    border: none;
-    color: #94a3b8;
-    font-size: 0.9rem;
-    font-weight: 500;
-    font-family: inherit;
+    background: rgba(10, 30, 80, 0.45);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #cbd5e1;
+    font-size: 0.7rem;
+    /* Smaller font */
+    font-weight: 600;
+    padding: 4px 10px;
+    /* Smaller padding */
+    border-radius: 6px;
     cursor: pointer;
-    flex: 1;
-    height: 100%;
-    transition: color 0.3s ease, transform 0.2s ease;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    width: auto;
+    /* Width follows text */
+    min-width: 50px;
+    text-align: center;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
     display: flex;
-    flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 4px;
+}
+
+.nav-btn.active {
+    background: #0a1e50;
+    /* Solid dark blue as requested */
+    color: white;
+    border-color: rgba(99, 102, 241, 0.5);
+    box-shadow: 0 0 15px rgba(10, 30, 80, 0.4);
+    transform: scale(1.02);
+}
+
+.nav-btn:hover:not(.active) {
+    background: rgba(10, 30, 80, 0.8);
+    border-color: rgba(255, 255, 255, 0.2);
+    transform: translateY(-2px);
 }
 
 .nav-btn:active {
@@ -184,11 +209,8 @@ body {
    HEADER AVATAR
    ========================================== */
 .header-avatar-container {
-    position: absolute;
-    right: 16px;
-    top: 16px;
-    width: 36px;
-    height: 36px;
+    width: 40px;
+    height: 40px;
     cursor: pointer;
     border-radius: 50%;
     transition: transform 0.2s ease;
@@ -234,15 +256,18 @@ body {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 144px;
+    gap: 96px;
+    /* 1 inch spacing between letters */
     padding: 20px 0 160px;
 }
 
 .letter-prompt-box {
     width: 90%;
     max-width: 380px;
-    background: rgba(0, 0, 0, 0.4);
-    border: 2px dashed rgba(255, 255, 255, 0.3);
+    background: rgba(0, 0, 0, 0.35);
+    /* Enforced explicitly at 35% */
+    border: 3px solid #111;
+    /* Solid thick black edges to mimic physical envelope seams */
     border-radius: 12px;
     padding: 50px 20px;
     text-align: center;
@@ -279,11 +304,14 @@ body {
 }
 
 @keyframes oceanWave {
-    0%, 100% {
+
+    0%,
+    100% {
         transform: translateY(0);
         color: #cbd5e1;
         text-shadow: 0 0 5px rgba(6, 182, 212, 0);
     }
+
     50% {
         transform: translateY(-4px);
         color: #ffffff;
@@ -318,10 +346,12 @@ body {
 
 .letter-date {
     color: white;
-    font-size: 0.7rem;
+    font-size: 0.55rem;
+    /* Smaller font as requested */
     font-weight: 600;
     text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
-    background: url('date_bg.jpeg') center/cover no-repeat;
+    background: rgba(10, 30, 80, 0.6);
+    /* Transparent dark blue */
     padding: 4px 10px;
     border-radius: 20px;
     backdrop-filter: blur(4px);
@@ -339,7 +369,8 @@ body {
     font-size: 1.1rem;
     font-weight: bold;
     text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
-    background: url('date_bg.jpeg') center/cover no-repeat;
+    background: rgba(10, 30, 80, 0.6);
+    /* Transparent dark blue */
     display: flex;
     justify-content: center;
     align-items: center;
@@ -376,6 +407,7 @@ body {
         opacity: 0;
         transform: scale(0.85) translateY(30px);
     }
+
     to {
         opacity: 1;
         transform: scale(1) translateY(0);
@@ -383,16 +415,38 @@ body {
 }
 
 .writer-toolbar {
-    background: rgba(15, 23, 42, 0.85);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    padding: 8px 12px;
+    /* --- MANUALLY ADJUST TOP TOOLBAR BLUR & TRANSPARENCY HERE --- */
+    --toolbar-blur: 80px;
+    --toolbar-bg: rgba(15, 23, 42, 0.4);
+    /* ------------------------------------------------------------ */
+
+    backdrop-filter: blur(var(--toolbar-blur));
+    -webkit-backdrop-filter: blur(var(--toolbar-blur));
+    background: var(--toolbar-bg);
+    padding: 10px 16px;
     display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    align-items: center;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    flex-direction: column;
+    gap: 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     z-index: 10;
+}
+
+.toolbar-row {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.toolbar-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.toolbar-group.center {
+    flex: 1;
+    justify-content: center;
 }
 
 .writer-select {
@@ -428,6 +482,11 @@ body {
     background: rgba(99, 102, 241, 0.4);
 }
 
+.toolbar-group.center .writer-action-btn {
+    font-size: 0.75rem;
+    padding: 3px 6px;
+}
+
 /* Infinite Paper Scroll Area */
 .writer-scroll-area {
     flex: 1;
@@ -435,6 +494,51 @@ body {
     scrollbar-width: none;
     -ms-overflow-style: none;
     background: transparent;
+    position: relative;
+    display: flex;
+    justify-content: flex-start;
+    /* Allows precise paper margin alignment over off-center envelope */
+    padding-top: 80px;
+    /* MANUALLY ADJUST THIS LINE TO MOVE PAPER UP OR DOWN */
+    /* Start paper halfway down the envelope layer */
+    padding-bottom: 20px;
+}
+
+.writer-bg-envelope-container {
+    /* --- MANUALLY ADJUST ENVELOPE MARGINS HERE --- */
+    --env-left: 1%;
+    --env-width: 95%;
+    /* ------------------------------------------- */
+
+    position: absolute;
+    top: 12px;
+    left: var(--env-left);
+    width: var(--env-width);
+    max-width: 470px;
+    z-index: 0;
+    pointer-events: none;
+}
+
+.writer-bg-envelope-container .thread-envelope-card {
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.7);
+    filter: brightness(1.25);
+}
+
+.paper-middle {
+    width: calc(100% - 2.0%);
+    /* 100% - 1.0% left - 1.0% right */
+    margin-left: 4%;
+    margin-right: 2%;
+    max-width: none;
+    z-index: 1;
+    min-height: 180px;
+    background-image: url('Paper Background/option1.JPG');
+    background-size: 100% auto;
+    background-repeat: repeat-y;
+    background-position: top center;
+    position: relative;
+    transition: min-height 0.3s ease;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
 }
 
 .writer-scroll-area::-webkit-scrollbar {
@@ -443,11 +547,7 @@ body {
 
 /* Paper Covers + Middle */
 .paper-top-cover {
-    width: 100%;
-    height: 130px;
-    overflow: hidden;
-    position: relative;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    display: none;
 }
 
 .paper-top-cover img {
@@ -459,27 +559,9 @@ body {
     min-height: 100%;
 }
 
-.paper-middle {
-    width: 100%;
-    min-height: 500px;
-    background-image: url('Paper Background/PaperOp4.PNG');
-    background-size: 100% auto;
-    background-repeat: repeat-y;
-    background-position: top center;
-    position: relative;
-    transition: min-height 0.3s ease;
-    /* Subtle page separator shadows */
-    box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.05);
-}
 
 .paper-bottom-cover {
-    width: 100%;
-    height: 130px;
-    overflow: hidden;
-    position: relative;
-    box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.3);
-    display: flex;
-    align-items: flex-end;
+    display: none;
 }
 
 .paper-bottom-cover img {
@@ -493,14 +575,14 @@ body {
 
 /* Contenteditable Styling */
 .writer-content-editable {
-    padding: 40px 48px;
+    padding: 40px 1rem;
+    /* Locked to 1 unit of left and right internal boundary */
     color: #000000;
     font-size: 1.3rem;
     font-family: 'Caveat', cursive;
     font-weight: 600;
     line-height: 1.7;
     outline: none;
-    min-height: 100%;
     white-space: pre-wrap;
     word-wrap: break-word;
     cursor: text;
@@ -794,9 +876,12 @@ body {
     color: #cbd5e1;
     line-height: 1.4;
     overflow: hidden;
+    text-overflow: ellipsis;
     display: -webkit-box;
     -webkit-line-clamp: 2;
+    line-clamp: 2;
     -webkit-box-orient: vertical;
+    word-break: break-word;
 }
 
 .inbox-empty {
@@ -884,27 +969,33 @@ body {
    MODALS
    ========================================== */
 .modal-overlay {
-    position: absolute;
+    position: fixed;
     top: 0;
     left: 0;
     width: 100%;
-    height: 100%;
-    background: rgba(0, 0, 0, 0.6);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    z-index: 100;
+    height: 100vh;
+    height: 100dvh;
+    background: rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
     display: flex;
     justify-content: center;
     align-items: center;
+    z-index: 100;
     animation: fadeIn 0.3s ease;
 }
 
-/* Writer modal: transparent overlay so only letter shows */
-#writer-modal.modal-overlay {
-    background: transparent;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
+#writer-modal {
+    /* --- MANUALLY ADJUST OVERALL BACKGROUND BLUR & TRANSPARENCY HERE --- */
+    --modal-bg: linear-gradient(rgba(15, 23, 42, 0.8), rgba(15, 23, 42, 0.95));
+    --modal-blur: 2px;
+    /* -------------------------------------------------------------------- */
+
+    background: var(--modal-bg) !important;
+    backdrop-filter: blur(var(--modal-blur)) !important;
+    -webkit-backdrop-filter: blur(var(--modal-blur)) !important;
 }
+
 
 .modal-content {
     background: rgba(30, 41, 59, 0.85);
@@ -969,7 +1060,8 @@ body {
 /* ==========================================
    PASSWORD FIELDS
    ========================================== */
-.password-wrapper, .password-display-wrapper {
+.password-wrapper,
+.password-display-wrapper {
     position: relative;
     display: flex;
     align-items: center;
@@ -1016,6 +1108,25 @@ body {
     font-size: 1rem;
     margin-top: 4px;
     font-family: monospace;
+}
+
+.profile-text-input {
+    width: 100%;
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 8px;
+    padding: 10px 12px;
+    color: white;
+    font-size: 0.9rem;
+    font-family: inherit;
+    outline: none;
+    margin-top: 6px;
+    transition: border-color 0.3s ease;
+    box-sizing: border-box;
+}
+
+.profile-text-input:focus {
+    border-color: #c084fc;
 }
 
 /* ==========================================
@@ -1188,14 +1299,531 @@ body {
 }
 
 /* ==========================================
+   ENVELOPE CUSTOMIZATION MODAL
+   ========================================== */
+.envelope-modal-overlay {
+    background: rgba(0, 0, 0, 0.50);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+    overflow-y: auto;
+    align-items: flex-start;
+    padding: 20px 0;
+}
+
+.envelope-modal-content {
+    background: linear-gradient(rgba(15, 23, 42, 0.88), rgba(15, 23, 42, 0.92)), url('profile_background.png');
+    background-size: cover;
+    background-position: center;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 20px;
+    width: 94%;
+    max-width: 420px;
+    padding: 24px 20px;
+    box-shadow: 0 12px 50px rgba(0, 0, 0, 0.6);
+    animation: popForward 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.15) forwards;
+    margin: auto;
+    position: relative;
+}
+
+.envelope-modal-body {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+/* Divider between sections */
+.env-divider {
+    height: 1px;
+    background: rgba(255, 255, 255, 0.1);
+    margin: 4px 0;
+}
+
+/* Bold Section Titles */
+.env-section-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #e2e8f0;
+    margin: 0 0 6px 0;
+}
+
+/* Live Envelope Preview */
+.envelope-preview-card {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1.6 / 1;
+    background: rgba(184, 134, 11, 0.80);
+    /* <--- CHANGE THE 0.10 PART */
+    border: 2.5px solid #222;
+    border-radius: 6px;
+    padding: 16px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+    transition: background 0.3s ease;
+    overflow: hidden;
+}
+
+.env-sender-display {
+    position: absolute;
+    top: 14px;
+    left: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    max-width: 55%;
+}
+
+.env-sender-display .env-name {
+    font-weight: 700;
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.9);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+.env-sender-display .env-location {
+    font-size: 0.7rem;
+    color: rgba(255, 255, 255, 0.65);
+    font-weight: 400;
+}
+
+.env-receiver-display {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.env-receiver-display .env-name {
+    font-weight: 700;
+    font-size: 1rem;
+    color: white;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+}
+
+.env-receiver-display .env-location {
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.7);
+    font-weight: 400;
+}
+
+.env-stamp-display {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    width: 52px;
+    height: 62px;
+    border: 2px dashed rgba(255, 255, 255, 0.4);
+    border-radius: 3px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    background: rgba(0, 0, 0, 0.15);
+}
+
+.env-stamp-display img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 2px;
+}
+
+.env-stamp-placeholder {
+    font-size: 1.4rem;
+    color: rgba(255, 255, 255, 0.4);
+    font-weight: 300;
+}
+
+/* Envelope Section Fields */
+.env-section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.env-section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.env-label {
+    font-size: 0.85rem;
+    color: #cbd5e1;
+    font-weight: 600;
+}
+
+/* Address Input — Transparent Dark Blue */
+.env-input {
+    width: 100%;
+    box-sizing: border-box;
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 8px;
+    padding: 10px 12px;
+    color: white;
+    font-size: 0.9rem;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.env-address-input {
+    background: rgba(10, 30, 80, 0.5);
+    /* Transparent dark blue color */
+    border: 1px solid rgba(130, 170, 255, 0.3);
+}
+
+.env-input:focus {
+    border-color: #c084fc;
+    box-shadow: 0 0 0 2px rgba(192, 132, 252, 0.15);
+}
+
+.env-input::placeholder {
+    color: rgba(255, 255, 255, 0.35);
+}
+
+/* Color Picker Row */
+.env-color-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.env-color-picker {
+    width: 48px;
+    height: 40px;
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
+    background: transparent;
+    cursor: pointer;
+    padding: 2px;
+    flex-shrink: 0;
+}
+
+.env-color-history {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.env-color-swatch {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    cursor: pointer;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.env-color-swatch:hover {
+    transform: scale(1.15);
+    border-color: white;
+}
+
+/* Autofill Button */
+.env-autofill-btn {
+    background: rgba(99, 102, 241, 0.2);
+    border: 1px solid rgba(99, 102, 241, 0.3);
+    color: #a5b4fc;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 0.72rem;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.env-autofill-btn:hover {
+    background: rgba(99, 102, 241, 0.4);
+    color: white;
+}
+
+/* Stamp Selector */
+.env-stamp-selector {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.env-stamp-box {
+    width: 60px;
+    height: 72px;
+    border: 2px dashed rgba(255, 255, 255, 0.3);
+    border-radius: 4px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    background: rgba(0, 0, 0, 0.25);
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.env-stamp-box:hover {
+    border-color: #c084fc;
+    background: rgba(192, 132, 252, 0.1);
+}
+
+.env-stamp-box span {
+    font-size: 1.6rem;
+    color: rgba(255, 255, 255, 0.4);
+}
+
+.env-stamp-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 2px;
+}
+
+.env-stamp-hint {
+    font-size: 0.78rem;
+    color: #94a3b8;
+    font-style: italic;
+}
+
+/* Stamp Popup (inside envelope modal) */
+.stamp-popup {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-radius: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 10;
+    animation: fadeIn 0.3s ease;
+}
+
+.stamp-popup-content {
+    background: rgba(30, 41, 59, 0.95);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    width: 90%;
+    max-width: 340px;
+    padding: 20px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+}
+
+/* Stamp Gallery Grid */
+.stamp-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    max-height: 350px;
+    overflow-y: auto;
+}
+
+.stamp-option {
+    width: 100%;
+    aspect-ratio: 0.8;
+    border-radius: 6px;
+    object-fit: cover;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: transform 0.2s, border-color 0.2s;
+    background: rgba(0, 0, 0, 0.3);
+}
+
+.stamp-option:hover {
+    transform: scale(1.05);
+    border-color: #c084fc;
+}
+
+/* Open Envelope Button */
+.env-open-btn {
+    background: linear-gradient(135deg, #6366f1, #c084fc);
+    color: white;
+    border: none;
+    padding: 14px;
+    border-radius: 12px;
+    font-size: 1rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+    margin-top: 4px;
+}
+
+.env-open-btn:hover {
+    box-shadow: 0 8px 25px rgba(99, 102, 241, 0.5);
+}
+
+.env-open-btn:active {
+    transform: scale(0.97);
+}
+
+/* Thread Envelope Note Input */
+.env-thread-note-input {
+    width: 100%;
+    margin-top: 10px;
+    background: rgba(10, 30, 80, 0.6);
+    border: 1px solid rgba(130, 170, 255, 0.3);
+    border-radius: 8px;
+    padding: 10px 12px;
+    color: white;
+    font-size: 0.85rem;
+    font-family: inherit;
+    outline: none;
+    box-sizing: border-box;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.env-thread-note-input:focus {
+    border-color: #c084fc;
+    box-shadow: 0 0 0 2px rgba(192, 132, 252, 0.15);
+}
+
+.env-validation-error {
+    color: #f87171;
+    font-size: 0.82rem;
+    text-align: center;
+    animation: fadeIn 0.3s ease;
+    margin-top: -6px;
+}
+
+/* Share Hint Description */
+.share-hint-desc {
+    font-size: 0.72rem;
+    color: #64748b;
+    font-style: italic;
+    margin-top: -2px;
+}
+
+/* ==========================================
+   ENVELOPE THREAD ITEM
+   ========================================== */
+.thread-envelope-card {
+    width: 100%;
+    aspect-ratio: 1.6 / 1;
+    border: 2.5px solid #222;
+    border-radius: 6px;
+    padding: 14px;
+    position: relative;
+    cursor: pointer;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    overflow: hidden;
+}
+
+.thread-envelope-card:hover {
+    transform: scale(1.02);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+}
+
+.thread-envelope-card .env-sender-display,
+.thread-envelope-card .env-receiver-display,
+.thread-envelope-card .env-stamp-display {
+    position: absolute;
+}
+
+.thread-envelope-card .env-sender-display {
+    top: 10px;
+    left: 12px;
+}
+
+.thread-envelope-card .env-receiver-display {
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+}
+
+.thread-envelope-card .env-stamp-display {
+    top: 8px;
+    right: 10px;
+    width: 40px;
+    height: 48px;
+}
+
+/* ==========================================
+   ENVELOPE-TO-PAPER TRANSITION
+   ========================================== */
+@keyframes envelopeShrink {
+    from {
+        transform: scale(1);
+        opacity: 1;
+    }
+
+    to {
+        transform: scale(0.7) translateY(30px);
+        opacity: 0.3;
+    }
+}
+
+@keyframes paperPopOut {
+    from {
+        transform: scale(0.5) translateY(50px);
+        opacity: 0;
+    }
+
+    to {
+        transform: scale(1) translateY(0);
+        opacity: 1;
+    }
+}
+
+.paperPopOut-active {
+    animation: paperPopOut 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.15) forwards;
+}
+
+.envelope-shrinking {
+    animation: envelopeShrink 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+/* ==========================================
+   AUTO-CURSIVE PASTE
+   ========================================== */
+.cursive-pasted {
+    font-family: 'Dancing Script', cursive;
+    font-weight: 600;
+}
+
+/* ==========================================
+   UNDO/REDO BUTTONS
+   ========================================== */
+.writer-undo-btn,
+.writer-redo-btn {
+    font-size: 0.9rem !important;
+    padding: 4px 8px !important;
+}
+
+/* ==========================================
    ANIMATIONS
    ========================================== */
 @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(10px); }
-    to { opacity: 1; transform: translateY(0); }
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 @keyframes fadeOut {
-    from { opacity: 1; transform: translateY(0); }
-    to { opacity: 0; transform: translateY(-10px); }
+    from {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    to {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
 }

@@ -96,7 +96,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 loginScreen.style.display = 'none';
                 appContainer.style.display = 'flex';
             }
-        } catch (e) {}
+        } catch (e) { }
     }
 
     // ==========================================
@@ -229,6 +229,12 @@ document.addEventListener('DOMContentLoaded', () => {
         "Every story and memory begins with a conversation—so turn yours into a letter meant for someone."
     ];
 
+    const STAMPS = [
+        "057BDC84-EBD3-4F22-8177-BBD2E5AA8796.PNG",
+        "1CFFF535-3578-471D-91FE-BD3C78E9BF5F.PNG",
+        "5BE9AEFE-1CD3-47A2-A2F9-7F07DE49EA98.PNG"
+    ];
+
     // ==========================================
     // POPULATE USER
     // ==========================================
@@ -267,6 +273,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const profileNickInput = document.getElementById('profile-nickname-input');
         if (nickInput) nickInput.value = nickname;
         if (profileNickInput) profileNickInput.value = nickname;
+
+        const pFullName = document.getElementById('profile-fullname-input');
+        const pLocation = document.getElementById('profile-location-input');
+        if (pFullName) pFullName.value = data.fullName || "";
+        if (pLocation) pLocation.value = data.location || "";
 
         renderPhantomNickname(nickInput, document.getElementById('phantom-wavy-display'), "Please create the most silliest nickname", true);
         renderPhantomNickname(profileNickInput, document.getElementById('profile-phantom-wavy'), "Please create the most silliest nickname", false);
@@ -397,6 +408,24 @@ document.addEventListener('DOMContentLoaded', () => {
         const db = getUsersDB();
         if (db[currentUserEmail]) {
             if (!db[currentUserEmail].letters) db[currentUserEmail].letters = [];
+
+            // Check if this is for a pending envelope letter
+            if (window._pendingEnvelopeLetterId) {
+                const letterIdx = db[currentUserEmail].letters.findIndex(l => l.id === window._pendingEnvelopeLetterId);
+                if (letterIdx !== -1) {
+                    db[currentUserEmail].letters[letterIdx].file = filename;
+                    saveUserDB(db);
+                    renderLettersThread(db[currentUserEmail].letters);
+                    letterModal.style.display = 'none';
+                    // Open the writer
+                    openLetterWriter(window._pendingEnvelopeLetterId);
+                    window._pendingEnvelopeLetterId = null;
+                    return;
+                }
+                window._pendingEnvelopeLetterId = null;
+            }
+
+            // Legacy flow — create letter without envelope
             const dateStr = new Date().toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' });
             db[currentUserEmail].letters.push({
                 file: filename,
@@ -446,24 +475,327 @@ document.addEventListener('DOMContentLoaded', () => {
                 deleteThreadLetter(letterObj.id);
             });
 
-            const img = document.createElement('img');
-            img.src = `Letters Options/${letterObj.file}`;
-            img.className = 'chosen-letter';
-            img.style.cursor = 'pointer';
-            img.addEventListener('click', () => openLetterWriter(letterObj.id));
-
             topBar.appendChild(dateDiv);
             topBar.appendChild(delBtn);
             itemDiv.appendChild(topBar);
-            itemDiv.appendChild(img);
+
+            // Check if this letter has envelope data
+            if (letterObj.envelope) {
+                const envCard = document.createElement('div');
+                envCard.className = 'thread-envelope-card';
+                let envColor = letterObj.envelope.color || 'rgba(184, 134, 11, 0.35)';
+                envColor = envColor.replace(/,\s*[\d\.]+\)$/, ', 0.60)'); // Always force 35% transparency
+                envCard.style.background = envColor;
+
+                // Sender display
+                const senderDiv = document.createElement('div');
+                senderDiv.className = 'env-sender-display';
+                senderDiv.innerHTML = `<span class="env-name">${letterObj.envelope.senderName || ''}</span><span class="env-location">${letterObj.envelope.senderLocation || ''}</span>`;
+                envCard.appendChild(senderDiv);
+
+                // Receiver display
+                const receiverDiv = document.createElement('div');
+                receiverDiv.className = 'env-receiver-display';
+                receiverDiv.innerHTML = `<span class="env-name">${letterObj.envelope.receiverName || ''}</span><span class="env-location">${letterObj.envelope.receiverLocation || ''}</span>`;
+                envCard.appendChild(receiverDiv);
+
+                // Stamp display
+                if (letterObj.envelope.stamp) {
+                    const stampDiv = document.createElement('div');
+                    stampDiv.className = 'env-stamp-display';
+                    stampDiv.innerHTML = `<img src="Post Stamps Opt/${letterObj.envelope.stamp}" alt="stamp">`;
+                    envCard.appendChild(stampDiv);
+                }
+
+                envCard.addEventListener('click', () => openEnvelopeTransition(letterObj.id, envCard));
+                itemDiv.appendChild(envCard);
+
+                // Add editable note below the envelope
+                const noteInput = document.createElement('input');
+                noteInput.type = 'text';
+                noteInput.className = 'env-thread-note-input';
+                noteInput.placeholder = 'Add a note...';
+                noteInput.value = letterObj.envelope.note || '';
+                noteInput.addEventListener('input', (e) => {
+                    const currentDb = getUsersDB();
+                    const targetLetter = currentDb[currentUserEmail].letters.find(l => l.id === letterObj.id);
+                    if (targetLetter && targetLetter.envelope) {
+                        targetLetter.envelope.note = e.target.value;
+                        saveUserDB(currentDb);
+                    }
+                });
+                itemDiv.appendChild(noteInput);
+            } else {
+                // Legacy letters without envelope data — show as image
+                const img = document.createElement('img');
+                img.src = `Letters Options/${letterObj.file}`;
+                img.className = 'chosen-letter';
+                img.style.cursor = 'pointer';
+                img.addEventListener('click', () => openLetterWriter(letterObj.id));
+                itemDiv.appendChild(img);
+            }
+
+            // Show note if exists
+            if (letterObj.envelope && letterObj.envelope.note) {
+                const noteEl = document.createElement('div');
+                noteEl.style.cssText = 'font-size: 0.75rem; color: #94a3b8; margin-top: 6px; font-style: italic; text-align: center;';
+                noteEl.textContent = '📝 ' + letterObj.envelope.note;
+                itemDiv.appendChild(noteEl);
+            }
+
             threadContainer.appendChild(itemDiv);
         });
 
         const promptDiv = document.createElement('div');
         promptDiv.className = 'letter-prompt-box';
-        promptDiv.innerText = "Pick your letter!";
-        promptDiv.addEventListener('click', () => { letterModal.style.display = 'flex'; });
+        promptDiv.innerHTML = '✉️ Create a New Letter';
+        promptDiv.addEventListener('click', () => openEnvelopeModal());
         threadContainer.appendChild(promptDiv);
+    }
+
+    // ==========================================
+    // ENVELOPE-TO-PAPER TRANSITION
+    // ==========================================
+    function openEnvelopeTransition(id, envCardEl) {
+        if (!currentUserEmail) return;
+        const db = getUsersDB();
+        if (!db[currentUserEmail] || !db[currentUserEmail].letters) return;
+        const letterData = db[currentUserEmail].letters.find(l => l.id === id);
+        if (!letterData) return;
+
+        if (envCardEl) {
+            // Animate envelope shrinking
+            envCardEl.classList.add('envelope-shrinking');
+            setTimeout(() => {
+                envCardEl.classList.remove('envelope-shrinking');
+                openLetterWriter(id);
+            }, 500);
+        } else {
+            // No card provided (e.g. just sealed), open directly
+            openLetterWriter(id);
+        }
+    }
+
+    // ==========================================
+    // ENVELOPE CUSTOMIZATION MODAL
+    // ==========================================
+    const envelopeModal = document.getElementById('envelope-modal');
+    const closeEnvelopeBtn = document.getElementById('close-envelope-btn');
+    const envelopePreviewCard = document.getElementById('envelope-preview-card');
+    const envColorPicker = document.getElementById('envelope-color-picker');
+    const envColorHistoryEl = document.getElementById('env-color-history');
+    const envSenderName = document.getElementById('env-sender-name');
+    const envSenderLocation = document.getElementById('env-sender-location');
+    const envReceiverName = document.getElementById('env-receiver-name');
+    const envReceiverLocation = document.getElementById('env-receiver-location');
+    const envSenderDisplay = document.getElementById('env-sender-display');
+    const envReceiverDisplay = document.getElementById('env-receiver-display');
+    const envStampDisplay = document.getElementById('env-stamp-display');
+    const envStampBox = document.getElementById('env-stamp-box');
+    const envAutofillBtn = document.getElementById('env-autofill-btn');
+    const envOpenBtn = document.getElementById('env-open-btn');
+    const envValidationError = document.getElementById('env-validation-error');
+    const envLetterNote = document.getElementById('env-letter-note');
+    const stampModal = document.getElementById('stamp-modal');
+    const closeStampBtn = document.getElementById('close-stamp-btn');
+    const stampGrid = document.getElementById('stamp-grid');
+
+    let selectedEnvStamp = null;
+
+    function openEnvelopeModal() {
+        if (!envelopeModal) return;
+        // Reset fields
+        envColorPicker.value = '#b8860b';
+        envSenderName.value = '';
+        envSenderLocation.value = '';
+        envReceiverName.value = '';
+        envReceiverLocation.value = '';
+        envLetterNote.value = '';
+        selectedEnvStamp = null;
+        envValidationError.style.display = 'none';
+
+        // Reset preview
+        updateEnvelopePreview();
+        envStampDisplay.innerHTML = '<span class="env-stamp-placeholder">+</span>';
+        envStampBox.innerHTML = '<span>+</span>';
+        envelopePreviewCard.style.background = 'rgba(184, 134, 11, 0.35)';
+
+        // Load color history
+        renderColorHistory();
+
+        envelopeModal.style.display = 'flex';
+    }
+
+    if (closeEnvelopeBtn) {
+        closeEnvelopeBtn.addEventListener('click', () => { envelopeModal.style.display = 'none'; });
+    }
+
+    // Color picker — real-time update
+    if (envColorPicker) {
+        envColorPicker.addEventListener('input', () => {
+            const hex = envColorPicker.value;
+            const r = parseInt(hex.slice(1, 3), 16);
+            const g = parseInt(hex.slice(3, 5), 16);
+            const b = parseInt(hex.slice(5, 7), 16);
+            envelopePreviewCard.style.background = `rgba(${r}, ${g}, ${b}, 0.35)`;
+        });
+    }
+
+    // Color history
+    function getColorHistory() {
+        if (!currentUserEmail) return [];
+        const key = 'iLetterU_colorHistory_' + currentUserEmail;
+        try { return JSON.parse(localStorage.getItem(key)) || []; } catch (e) { return []; }
+    }
+
+    function saveColorToHistory(hex) {
+        if (!currentUserEmail) return;
+        const key = 'iLetterU_colorHistory_' + currentUserEmail;
+        let history = getColorHistory();
+        history = history.filter(c => c !== hex);
+        history.unshift(hex);
+        if (history.length > 5) history = history.slice(0, 5);
+        localStorage.setItem(key, JSON.stringify(history));
+    }
+
+    function renderColorHistory() {
+        if (!envColorHistoryEl) return;
+        envColorHistoryEl.innerHTML = '';
+        const history = getColorHistory();
+        history.forEach(hex => {
+            const swatch = document.createElement('div');
+            swatch.className = 'env-color-swatch';
+            swatch.style.background = hex;
+            swatch.title = hex;
+            swatch.addEventListener('click', () => {
+                envColorPicker.value = hex;
+                envColorPicker.dispatchEvent(new Event('input'));
+            });
+            envColorHistoryEl.appendChild(swatch);
+        });
+    }
+
+    // Live preview updates
+    function updateEnvelopePreview() {
+        if (envSenderDisplay) {
+            envSenderDisplay.innerHTML = `<span class="env-name">${envSenderName.value || 'Your Name'}</span><span class="env-location">${envSenderLocation.value || 'City, State, Country'}</span>`;
+        }
+        if (envReceiverDisplay) {
+            envReceiverDisplay.innerHTML = `<span class="env-name">${envReceiverName.value || 'Receiver Name'}</span><span class="env-location">${envReceiverLocation.value || 'City, State, Country'}</span>`;
+        }
+    }
+
+    [envSenderName, envSenderLocation, envReceiverName, envReceiverLocation].forEach(el => {
+        if (el) el.addEventListener('input', updateEnvelopePreview);
+    });
+
+    // Autofill from profile
+    if (envAutofillBtn) {
+        envAutofillBtn.addEventListener('click', () => {
+            if (!currentUserEmail) return;
+            const db = getUsersDB();
+            const userData = db[currentUserEmail];
+            if (userData) {
+                if (userData.fullName) {
+                    envSenderName.value = userData.fullName;
+                } else if (userData.nickname) {
+                    envSenderName.value = userData.nickname;
+                }
+
+                if (userData.location) {
+                    envSenderLocation.value = userData.location;
+                }
+
+                updateEnvelopePreview();
+            }
+        });
+    }
+
+    // Stamp gallery
+    if (stampGrid) {
+        STAMPS.forEach(filename => {
+            const img = document.createElement('img');
+            img.src = `Post Stamps Opt/${filename}`;
+            img.className = 'stamp-option';
+            img.addEventListener('click', () => {
+                selectedEnvStamp = filename;
+                // Update stamp box
+                envStampBox.innerHTML = `<img src="Post Stamps Opt/${filename}" alt="stamp">`;
+                // Update preview
+                envStampDisplay.innerHTML = `<img src="Post Stamps Opt/${filename}" alt="stamp">`;
+                stampModal.style.display = 'none';
+            });
+            stampGrid.appendChild(img);
+        });
+    }
+
+    if (envStampBox) {
+        envStampBox.addEventListener('click', () => { stampModal.style.display = 'flex'; });
+    }
+    if (closeStampBtn) {
+        closeStampBtn.addEventListener('click', () => { stampModal.style.display = 'none'; });
+    }
+
+    // Seal & Open Envelope — validate + create letter + open writer
+    if (envOpenBtn) {
+        envOpenBtn.addEventListener('click', () => {
+            const sName = envSenderName.value.trim();
+            const rName = envReceiverName.value.trim();
+            const rLocation = envReceiverLocation.value.trim();
+
+            if (!sName || !rName || !rLocation || !selectedEnvStamp) {
+                envValidationError.style.display = 'block';
+                return;
+            }
+            envValidationError.style.display = 'none';
+
+            // Save color to history
+            saveColorToHistory(envColorPicker.value);
+
+            // Create the letter with envelope data
+            if (!currentUserEmail) return;
+            const db = getUsersDB();
+            if (!db[currentUserEmail]) return;
+            if (!db[currentUserEmail].letters) db[currentUserEmail].letters = [];
+
+            const hex = envColorPicker.value;
+            const r = parseInt(hex.slice(1, 3), 16);
+            const g = parseInt(hex.slice(3, 5), 16);
+            const b = parseInt(hex.slice(5, 7), 16);
+
+            const dateStr = new Date().toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' });
+            const letterId = Date.now();
+
+            db[currentUserEmail].letters.push({
+                file: 'NewOp1.jpg',
+                date: dateStr,
+                id: letterId,
+                content: "",
+                fontFamily: "'Caveat', cursive",
+                fontSize: "1.3rem",
+                envelope: {
+                    color: `rgba(${r}, ${g}, ${b}, 0.35)`,
+                    colorHex: hex,
+                    senderName: sName,
+                    senderLocation: envSenderLocation.value.trim(),
+                    receiverName: rName,
+                    receiverLocation: rLocation,
+                    stamp: selectedEnvStamp,
+                    note: envLetterNote.value.trim()
+                }
+            });
+            saveUserDB(db);
+            renderLettersThread(db[currentUserEmail].letters);
+
+            // Close envelope modal
+            envelopeModal.style.display = 'none';
+
+            // Find the newly rendered envelope card to animate it
+            const newCard = Array.from(document.querySelectorAll('.thread-item .thread-envelope-card')).pop();
+
+            // Trigger transition directly mapping to the new card
+            openEnvelopeTransition(letterId, newCard);
+        });
     }
 
     // ==========================================
@@ -485,15 +817,30 @@ document.addEventListener('DOMContentLoaded', () => {
     let activeEditorId = null;
     let activeLetterFile = null;
 
+    const writerBgEnv = document.getElementById('writer-bg-envelope-container');
+
+    function closeWriter() {
+        if (paperAudio) {
+            paperAudio.currentTime = 0;
+            paperAudio.play().catch(() => { });
+        }
+        writerModal.style.display = 'none';
+        const writerModalContent = document.querySelector('.writer-container');
+        if (writerModalContent) writerModalContent.classList.remove('paperPopOut-active');
+        activeEditorId = null;
+        activeLetterFile = null;
+    }
+
     if (closeWriterBtn) {
-        closeWriterBtn.addEventListener('click', () => {
-            if (paperAudio) {
-                paperAudio.currentTime = 0;
-                paperAudio.play().catch(() => {});
+        closeWriterBtn.addEventListener('click', closeWriter);
+    }
+
+    if (writerBgEnv) {
+        writerBgEnv.addEventListener('click', (e) => {
+            // Only close if the envelope container itself was clicked, not the paper inside
+            if (e.target === writerBgEnv) {
+                closeWriter();
             }
-            writerModal.style.display = 'none';
-            activeEditorId = null;
-            activeLetterFile = null;
         });
     }
 
@@ -512,27 +859,61 @@ document.addEventListener('DOMContentLoaded', () => {
         // Sound
         if (paperAudio) {
             paperAudio.currentTime = 0;
-            paperAudio.play().catch(() => {});
+            paperAudio.play().catch(() => { });
         }
 
         activeEditorId = id;
         activeLetterFile = letterData.file;
 
-        // Set letter covers
-        const letterImgPath = `Letters Options/${letterData.file}`;
-        writerTopImg.src = letterImgPath;
-        writerBottomImg.src = letterImgPath;
-
-        // Load content
-        writerContent.innerText = letterData.content || "";
+        // Load content fully supporting keyboard formatting
+        writerContent.innerHTML = letterData.content || "";
 
         // Load font/size with defaults
         writerFontOpt.value = letterData.fontFamily || "'Caveat', cursive";
         writerSizeOpt.value = letterData.fontSize || "1.3rem";
 
+        // Setup background envelope layer
+        const bgEnvelopeContainer = document.getElementById('writer-bg-envelope-container');
+        if (bgEnvelopeContainer) {
+            bgEnvelopeContainer.innerHTML = '';
+            if (letterData.envelope) {
+                const envCard = document.createElement('div');
+                envCard.className = 'thread-envelope-card';
+                let envColor = letterData.envelope.color || 'rgba(184, 134, 11, 0.35)';
+                envColor = envColor.replace(/,\s*[\d\.]+\)$/, ', 0.35)'); // Always force 35% transparency 
+                envCard.style.background = envColor;
+
+                const senderDiv = document.createElement('div');
+                senderDiv.className = 'env-sender-display';
+                senderDiv.innerHTML = `<span class="env-name">${letterData.envelope.senderName || ''}</span><span class="env-location">${letterData.envelope.senderLocation || ''}</span>`;
+                envCard.appendChild(senderDiv);
+
+                const receiverDiv = document.createElement('div');
+                receiverDiv.className = 'env-receiver-display';
+                receiverDiv.innerHTML = `<span class="env-name">${letterData.envelope.receiverName || ''}</span><span class="env-location">${letterData.envelope.receiverLocation || ''}</span>`;
+                envCard.appendChild(receiverDiv);
+
+                if (letterData.envelope.stamp) {
+                    const stampDiv = document.createElement('div');
+                    stampDiv.className = 'env-stamp-display';
+                    stampDiv.innerHTML = `<img src="Post Stamps Opt/${letterData.envelope.stamp}" alt="stamp">`;
+                    envCard.appendChild(stampDiv);
+                }
+                bgEnvelopeContainer.appendChild(envCard);
+            }
+        }
+
         // Apply styles
         writerContent.style.fontFamily = writerFontOpt.value;
         writerContent.style.fontSize = writerSizeOpt.value;
+
+        // Apply animation
+        const writerModalContent = document.querySelector('.writer-container');
+        if (writerModalContent) {
+            writerModalContent.classList.remove('paperPopOut-active');
+            void writerModalContent.offsetWidth; // Trigger reflow
+            writerModalContent.classList.add('paperPopOut-active');
+        }
 
         writerModal.style.display = 'flex';
 
@@ -543,27 +924,71 @@ document.addEventListener('DOMContentLoaded', () => {
     // Make available globally
     window.openLetterWriter = openLetterWriter;
 
-    // Auto-resize paper middle to fit content
+    // Auto-resize paper middle to fit content snugly
     function autoResizePaper() {
         if (!writerContent || !writerPaperMiddle) return;
         const contentHeight = writerContent.scrollHeight;
-        const minHeight = 500;
-        writerPaperMiddle.style.minHeight = Math.max(minHeight, contentHeight + 80) + 'px';
+        const minHeight = 150;
+        writerPaperMiddle.style.minHeight = Math.max(minHeight, contentHeight + 40) + 'px';
     }
 
     // Contenteditable autosave + auto-resize
     if (writerContent) {
         writerContent.addEventListener('input', () => {
-            saveActiveLetterProperty('content', writerContent.innerText);
+            saveActiveLetterProperty('content', writerContent.innerHTML);
             autoResizePaper();
         });
 
         writerContent.addEventListener('keydown', (e) => {
-            if (e.key === 'Tab') {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                document.execCommand('insertLineBreak');
+                saveActiveLetterProperty('content', writerContent.innerHTML);
+                autoResizePaper();
+            } else if (e.key === 'Tab') {
                 e.preventDefault();
                 document.execCommand('insertText', false, '    ');
-                saveActiveLetterProperty('content', writerContent.innerText);
+                saveActiveLetterProperty('content', writerContent.innerHTML);
             }
+        });
+
+        // Auto-cursive on paste
+        writerContent.addEventListener('paste', (e) => {
+            e.preventDefault();
+            const text = (e.clipboardData || window.clipboardData).getData('text/plain');
+            if (text) {
+                const span = document.createElement('span');
+                span.className = 'cursive-pasted';
+                span.textContent = text;
+                const sel = window.getSelection();
+                if (sel.rangeCount) {
+                    const range = sel.getRangeAt(0);
+                    range.deleteContents();
+                    range.insertNode(span);
+                    range.setStartAfter(span);
+                    range.collapse(true);
+                    sel.removeAllRanges();
+                    sel.addRange(range);
+                }
+                saveActiveLetterProperty('content', writerContent.innerText);
+                autoResizePaper();
+            }
+        });
+    }
+
+    // Undo / Redo buttons
+    const writerUndoBtn = document.getElementById('writer-undo-btn');
+    const writerRedoBtn = document.getElementById('writer-redo-btn');
+    if (writerUndoBtn) {
+        writerUndoBtn.addEventListener('click', () => {
+            document.execCommand('undo');
+            if (writerContent) saveActiveLetterProperty('content', writerContent.innerText);
+        });
+    }
+    if (writerRedoBtn) {
+        writerRedoBtn.addEventListener('click', () => {
+            document.execCommand('redo');
+            if (writerContent) saveActiveLetterProperty('content', writerContent.innerText);
         });
     }
 
@@ -582,6 +1007,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if (writerFontOpt) {
         writerFontOpt.addEventListener('change', () => {
             writerContent.style.fontFamily = writerFontOpt.value;
+
+            const selection = window.getSelection();
+            if (writerContent.contains(selection.anchorNode) && !selection.isCollapsed) {
+                document.execCommand('fontName', false, writerFontOpt.value);
+                saveActiveLetterProperty('content', writerContent.innerHTML);
+            }
             saveActiveLetterProperty('fontFamily', writerFontOpt.value);
         });
     }
@@ -589,8 +1020,38 @@ document.addEventListener('DOMContentLoaded', () => {
     if (writerSizeOpt) {
         writerSizeOpt.addEventListener('change', () => {
             writerContent.style.fontSize = writerSizeOpt.value;
+
+            const selection = window.getSelection();
+            if (writerContent.contains(selection.anchorNode) && !selection.isCollapsed) {
+                document.execCommand('removeFormat', false, null);
+                saveActiveLetterProperty('content', writerContent.innerHTML);
+            }
             saveActiveLetterProperty('fontSize', writerSizeOpt.value);
             requestAnimationFrame(autoResizePaper);
+        });
+    }
+
+    // Text Alignment Listeners
+    const alignLeftBtn = document.getElementById('writer-align-left');
+    const alignCenterBtn = document.getElementById('writer-align-center');
+    const alignRightBtn = document.getElementById('writer-align-right');
+
+    if (alignLeftBtn) {
+        alignLeftBtn.addEventListener('click', () => {
+            document.execCommand('justifyLeft', false, null);
+            saveActiveLetterProperty('content', writerContent.innerHTML);
+        });
+    }
+    if (alignCenterBtn) {
+        alignCenterBtn.addEventListener('click', () => {
+            document.execCommand('justifyCenter', false, null);
+            saveActiveLetterProperty('content', writerContent.innerHTML);
+        });
+    }
+    if (alignRightBtn) {
+        alignRightBtn.addEventListener('click', () => {
+            document.execCommand('justifyRight', false, null);
+            saveActiveLetterProperty('content', writerContent.innerHTML);
         });
     }
 
@@ -695,6 +1156,12 @@ document.addEventListener('DOMContentLoaded', () => {
                     color: document.getElementById('share-msg-color').value,
                     size: document.getElementById('share-msg-size').value
                 };
+            }
+
+            // Hint
+            const hintInput = document.getElementById('share-hint-input');
+            if (hintInput && hintInput.value.trim()) {
+                payload.hint = hintInput.value.trim();
             }
 
             // Compress and encode
@@ -831,6 +1298,31 @@ document.addEventListener('DOMContentLoaded', () => {
         renderPhantomNickname(nickInput, document.getElementById('phantom-wavy-display'), "Please create the most silliest nickname", true);
         renderPhantomNickname(profileNickInput, document.getElementById('profile-phantom-wavy'), "Please create the most silliest nickname", false);
     };
+
+    const pFullName = document.getElementById('profile-fullname-input');
+    const pLocation = document.getElementById('profile-location-input');
+
+    if (pFullName) {
+        pFullName.addEventListener('input', (e) => {
+            if (!currentUserEmail) return;
+            const db = getUsersDB();
+            if (db[currentUserEmail]) {
+                db[currentUserEmail].fullName = e.target.value;
+                saveUserDB(db);
+            }
+        });
+    }
+
+    if (pLocation) {
+        pLocation.addEventListener('input', (e) => {
+            if (!currentUserEmail) return;
+            const db = getUsersDB();
+            if (db[currentUserEmail]) {
+                db[currentUserEmail].location = e.target.value;
+                saveUserDB(db);
+            }
+        });
+    }
 
     window.renderPhantomNickname = function (inputEl, phantomEl, placeholderText, scaleWidth) {
         if (!inputEl || !phantomEl) return;

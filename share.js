@@ -449,6 +449,12 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('open-letter-btn').addEventListener('click', () => {
             if (letterData.secretCode) {
                 showScreen('code-screen');
+                // Show hint if available
+                const hintDisplay = document.getElementById('code-hint-display');
+                if (hintDisplay && letterData.hint) {
+                    hintDisplay.textContent = '💡 Hint: ' + letterData.hint;
+                    hintDisplay.style.display = 'block';
+                }
                 document.getElementById('code-input').focus();
             } else {
                 showEnvelopePreview();

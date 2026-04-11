@@ -45,6 +45,7 @@
             <div class="code-lock-icon">🔐</div>
             <h2>Enter Secret Code</h2>
             <p class="code-hint">The sender protected this letter with a secret code</p>
+            <p id="code-hint-display" class="code-hint-display" style="display: none;"></p>
             <input type="text" id="code-input" class="code-input" placeholder="Enter code..." autocomplete="off"
                 maxlength="30">
             <button id="code-submit-btn" class="code-submit-btn">Unlock Letter</button>
@@ -72,14 +73,8 @@
                 <button id="save-letter-btn" class="save-letter-btn" style="display:none;">💾 Save to Mailbox</button>
             </div>
             <div class="letter-scroll-area">
-                <div class="paper-top-cover" id="view-top-cover">
-                    <img src="" id="view-top-img" alt="">
-                </div>
                 <div class="paper-middle" id="view-paper-middle">
                     <div id="view-letter-content" class="letter-content-readonly"></div>
-                </div>
-                <div class="paper-bottom-cover" id="view-bottom-cover">
-                    <img src="" id="view-bottom-img" alt="">
                 </div>
             </div>
         </div>
